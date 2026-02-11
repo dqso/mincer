@@ -64,51 +64,21 @@ make build
 
 ### Генерация конфигурационных файлов
 
-1. Сгенерировать пароль для Postgres:
-
-   ```shell
-   printf $(head -c 32 /dev/random | base64) > ./server/config/pg_password
-   ```
-
-2. Сгенерировать приватный ключ для взаимодействия netcode с клиентами:
+1. Сгенерировать приватный ключ для взаимодействия netcode с клиентами:
 
    ```shell
    openssl rand -base64 32 > ./server/config/nc_private_key
    ```
 
-3. Сгенерировать конфиг для миграций:
-   ```shell
-   printf '[database]
-   host = postgres
-   port = 5432
-   database = mincer
-   user = mincer
-   password = '$(cat ./server/config/pg_password)'
-   
-   [data]
-   ' > ./server/config/migrations.conf
-   ```
-
 ### Запуск
 
-1. Запустить базу данных в докере:
+1. Запустить сервер:
    ```shell
-   docker-compose up --build -d postgres
-   ```
-
-2. Провести миграции в БД:
-   ```shell
-   docker-compose up --build migrations
-   ```
-
-3. Запустить сервер:
-   ```shell
-   POSTGRES_PASSWORD_FILE=server/config/pg_password \
    NC_PRIVATE_KEY_FILE=server/config/nc_private_key \
    LOG_LEVEL=info ./bin/server
    ```
 
-4. Запустить клиент (или несколько клиентов):
+2. Запустить клиент (или несколько клиентов):
    ```shell
    ./bin/client -a http://localhost:8080/token
    ```

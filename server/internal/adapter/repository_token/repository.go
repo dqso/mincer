@@ -2,17 +2,16 @@ package repository_token
 
 import (
 	"github.com/dqso/mincer/server/internal/log"
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type Repository struct {
 	logger log.Logger
-	pool   *pgxpool.Pool
+
+	userIDPool uint64
 }
 
-func NewRepository(logger log.Logger, pool *pgxpool.Pool) *Repository {
+func NewRepository(logger log.Logger) *Repository {
 	return &Repository{
 		logger: logger.With(log.Module("repo_token")),
-		pool:   pool,
 	}
 }

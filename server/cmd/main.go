@@ -4,6 +4,11 @@ package main
 
 import (
 	"context"
+	"log/slog"
+	"os/signal"
+	"syscall"
+	"time"
+
 	"github.com/dqso/mincer/server/internal/adapter/nc"
 	"github.com/dqso/mincer/server/internal/adapter/repository_token"
 	"github.com/dqso/mincer/server/internal/adapter/repository_world"
@@ -14,12 +19,7 @@ import (
 	"github.com/dqso/mincer/server/internal/usecase/token"
 	usecase_world "github.com/dqso/mincer/server/internal/usecase/world"
 	"github.com/dqso/mincer/server/pkg/nc"
-	"github.com/dqso/mincer/server/pkg/postgres"
 	"github.com/dqso/mincer/server/pkg/shutdown"
-	"log/slog"
-	"os/signal"
-	"syscall"
-	"time"
 )
 
 const shutdownTimeout = time.Second * 60
@@ -49,16 +49,6 @@ func main() {
 	logger = log.NewWithConfig(config)
 	slog.SetDefault(logger)
 
-	pgPool, err := postgres.Connect(ctx, config)
-	if err != nil {
-		logger.Error("unable to connect to postgres", log.Err(err))
-		return
-	}
-	closer.Add(func(ctx context.Context) error {
-		pgPool.Close()
-		return nil
-	})
-
 	ncServer, err := nc.Connect(config)
 	if err != nil {
 		logger.Error("unable to start a netcode server", log.Err(err))
@@ -79,7 +69,7 @@ func main() {
 		}
 	})
 
-	repoWorld := repository_world.NewRepository(ctx, logger, pgPool)
+	repoWorld := repository_world.NewRepository(logger)
 
 	usecaseWorld := usecase_world.NewUsecase(ctx, logger, ncProducer, repoWorld)
 
@@ -91,7 +81,7 @@ func main() {
 	closer.Add(ncConsumer.Close)
 	logger.Info("netcode server started...", slog.Any("port", config.NCPort()))
 
-	repositoryToken := repository_token.NewRepository(logger, pgPool)
+	repositoryToken := repository_token.NewRepository(logger)
 
 	usecaseToken := usecase_token.NewUsecase(config, repositoryToken)
 
