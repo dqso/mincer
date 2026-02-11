@@ -29,13 +29,27 @@
 ### Подготовка
 
 1. Установить кодогенератор для proto файлов:
+
     ```shell
+    # Linux
     sudo apt install protobuf-compiler protoc-gen-go
+    ```
+   
+    ```shell
+   # MacOS
+    brew install protobuf protoc-gen-go
     ```
 
 2. Установить утилиту make для сборки:
-    ```shell
+
+   ```shell
+   # Linux
     sudo apt-get install make
+   ```
+
+    ```shell
+   # MacOS
+    brew install install make
     ```
 
 3. Установить C компилятор для [Mac](https://ebitengine.org/en/documents/install.html?os=darwin#Installing_a_C_compiler) или для [Linux](https://ebitengine.org/en/documents/install.html?os=linux#Installing_a_C_compiler) и зависимости для [Linux](https://ebitengine.org/en/documents/install.html?os=linux#Installing_dependencies), чтобы собрать клиентское приложение.
@@ -51,11 +65,13 @@ make build
 ### Генерация конфигурационных файлов
 
 1. Сгенерировать пароль для Postgres:
+
    ```shell
    printf $(head -c 32 /dev/random | base64) > ./server/config/pg_password
    ```
 
 2. Сгенерировать приватный ключ для взаимодействия netcode с клиентами:
+
    ```shell
    openssl rand -base64 32 > ./server/config/nc_private_key
    ```

@@ -3,6 +3,8 @@ package postgres
 import (
 	"context"
 	"fmt"
+	"net/url"
+
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -16,7 +18,7 @@ type config interface {
 
 func Connect(ctx context.Context, config config) (*pgxpool.Pool, error) {
 	pgConfig, err := pgxpool.ParseConfig(fmt.Sprintf("postgres://%s:%s@%s:%s/%s",
-		config.PostgresUsername(), config.PostgresPassword(),
+		config.PostgresUsername(), url.QueryEscape(config.PostgresPassword()),
 		config.PostgresHost(), config.PostgresPort(), config.PostgresDatabase(),
 	))
 	if err != nil {
