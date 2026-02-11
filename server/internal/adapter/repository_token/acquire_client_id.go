@@ -6,7 +6,7 @@ import (
 	"sync/atomic"
 )
 
-func (r *Repository) AcquireClientID(ctx context.Context) (uint64, error) {
+func (r *Repository) AcquireClientID(_ context.Context) (uint64, error) {
 	clientID := atomic.AddUint64(&r.userIDPool, 1)
 
 	r.logger.Debug("client id has been acquired",
