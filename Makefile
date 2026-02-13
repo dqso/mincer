@@ -3,6 +3,7 @@
 run_server: generate_server
 	cd server; NC_PRIVATE_KEY_FILE=config/nc_private_key \
 		LOG_LEVEL=info \
+		PPROF_ADDRESS=0.0.0.0:6060 \
 		go run ./cmd/main.go
 
 generate_server:

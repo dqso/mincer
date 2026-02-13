@@ -5,6 +5,7 @@ package main
 import (
 	"context"
 	"log/slog"
+	"net/http"
 	"os/signal"
 	"syscall"
 	"time"
@@ -20,6 +21,7 @@ import (
 	usecase_world "github.com/dqso/mincer/server/internal/usecase/world"
 	"github.com/dqso/mincer/server/pkg/nc"
 	"github.com/dqso/mincer/server/pkg/shutdown"
+	_ "net/http/pprof"
 )
 
 const shutdownTimeout = time.Second * 60
@@ -85,15 +87,25 @@ func main() {
 
 	usecaseToken := usecase_token.NewUsecase(config, repositoryToken)
 
-	handler := rest.NewHandler(logger, usecaseToken)
+	restHandler := rest.NewHandler(logger, usecaseToken)
 
-	httpServer := rest.NewServer(logger, config, handler)
+	httpServer := rest.NewServer(logger, config, restHandler)
 	if err := httpServer.Start(ctx); err != nil {
 		logger.Info("unable to start a rest server", log.Err(err))
 		return
 	}
 	closer.Add(httpServer.Close)
 	logger.Info("rest server started...", slog.Any("address", config.RestAddress()))
+
+	if len(config.PprofAddress()) > 0 {
+		pprofServer := rest.NewPprofServer(logger, config, http.DefaultServeMux)
+		if err := pprofServer.Start(ctx); err != nil {
+			logger.Info("unable to start a pprof server", log.Err(err))
+			return
+		}
+		closer.Add(pprofServer.Close)
+		logger.Info("pprof server started...", slog.Any("address", config.PprofAddress()))
+	}
 
 	<-ctx.Done()
 }

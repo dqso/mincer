@@ -7,6 +7,8 @@ type envModel struct {
 
 	RestAddress string `env:"REST_ADDRESS,notEmpty" envDefault:"0.0.0.0:8080"`
 
+	PprofAddress string `env:"PPROF_ADDRESS" envDefault:""`
+
 	NCPort             int        `env:"NC_PORT,notEmpty" envDefault:"12345"`
 	NCPrivateKey       PrivateKey `env:"NC_PRIVATE_KEY_FILE,file,required"`
 	NCMaxClients       int        `env:"NC_MAX_CLIENTS,notEmpty" envDefault:"256"`
@@ -16,6 +18,8 @@ type envModel struct {
 func (c Config) LogLevel() slog.Level { return c.env.LogLevel }
 
 func (c Config) RestAddress() string { return c.env.RestAddress }
+
+func (c Config) PprofAddress() string { return c.env.PprofAddress }
 
 func (c Config) NCPort() int             { return c.env.NCPort }
 func (c Config) NCPrivateKey() []byte    { return c.env.NCPrivateKey }
